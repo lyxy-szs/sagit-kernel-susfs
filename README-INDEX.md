@@ -9,6 +9,10 @@
 | [从原版到v11-刷机准备清单.md](从原版到v11-刷机准备清单.md) | 刷机准备清单与命令 |
 | [状态-SUSFS移植.md](状态-SUSFS移植.md) | SUSFS v2.3.0 移植与问题修复的技术记录 |
 | [检测对照-内核对比.md](检测对照-内核对比.md) | 23 个环境检测 App 在新旧内核下的对照结果 |
+| [SOURCE-BUILD.md](SOURCE-BUILD.md) | **内核源码来源、修改补丁、工具链、编译与打包方法** |
+| [patches/](patches/) | 相对 lineage-21 的完整修改补丁（102 个文件） |
+| [config/](config/) | v11 final 内核配置快照 |
+| [scripts/](scripts/) | boot 镜像打包脚本（pack.sh / repack_boot.py） |
 | [screenshots/](screenshots/) | 管理器与 Momo 检测截图 |
 
 ## 内核版本
