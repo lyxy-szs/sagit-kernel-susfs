@@ -1,5 +1,8 @@
 # 仓库说明
 
+> **Release 下载**：https://github.com/lyxy-szs/sagit-kernel-susfs/releases/tag/v11-final
+> （内核镜像、完整源码 tar.gz、修改补丁、配置、管理器 APK、ksud、SHA256SUMS）
+
 本仓库记录小米 6（sagit / crDroid 14）内核替换的完整资料：
 
 | 文件 | 内容 |
