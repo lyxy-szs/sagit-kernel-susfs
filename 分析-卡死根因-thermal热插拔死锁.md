@@ -112,8 +112,11 @@ kworker/*        --get_online_cpus--> cpu_hotplug.lock（等）
 
 进展（2026-11-28 01:38，master 侧）：用户已直接确认 scope 扩容；`throne_tracker.c` 已按方案 A
 合入 `build/env/src/kernel`（旧文件备份 sha `eeded48f…`），构建 **v14 #6** 成功
-（`boot_v14_thronefix.img` 15,880,192B sha `3501a4fb…`；Image.gz 12,963,531B sha `fedbd38a…`）；
-A0-A2 通过，A3-A8（刷机/启动/管理器/冷启动/换 uid/回滚）待用户确认后执行。
+（`boot_v14_thronefix.img` 15,880,192B sha `3501a4fb…`；Image.gz 12,963,531B sha `fedbd38a…`；
+Image 41,844,756B sha `72699469…`；throne_tracker.c sha `aa7c1e96…`，旧文件备份 `eeded48f…`；
+kernel_size 14,182,258，ramdisk 1,689,844 sha `32030365…`，cmdline 同 v13b，原厂 dtb tail `b3ae2bd2…`；
+内核串 `4.4.302-perf #6 SMP PREEMPT Sat Nov 28 01:31:18 CST 2026`）；
+A0-A2（静态/构建/镜像）通过，A3-A8（刷机/启动/管理器/冷启动/换 uid/回滚）待用户批准刷机后执行。
 
 ## 4. 与 v12 的关系
 
