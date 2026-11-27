@@ -7,7 +7,7 @@
 适用机型：小米 6（sagit），crDroid 14（Android 14，SDK 34）
 原内核：4.4.302-LK+（第三方预编译内核，内置 KernelSU 40282 + SUSFS v2.0.0）
 新内核：4.4.302-perf（自编译，基于 LineageOS msm8998 lineage-21 源码，
-        内置 SukiSU Ultra 驱动 40199 + SUSFS v2.3.0，最终镜像 v11 final）
+        内置 SukiSU Ultra 驱动 40199 + SUSFS v2.3.0，最终镜像 v12-thronefix）
 
 
 ------------------------------------------------------------------------
@@ -60,7 +60,7 @@
 
 
 ------------------------------------------------------------------------
-三、新内核（4.4.302-perf，v11 final）的好处与优点
+三、新内核（4.4.302-perf，v12-thronefix）的好处与优点
 ------------------------------------------------------------------------
 
 1. 修好了长时间游戏的卡死问题
@@ -91,6 +91,9 @@
    导致隐藏不生效——修复后检测工具从 /proc 里看不到模块的 bind mount。
 
 5. 检测结果更好
+   v12 额外修复：开机识别管理器 APK 时的 readdir/filp_open 自死锁
+   （v11 及更早版本在某些冷启动条件下会导致管理器"未检测到驱动"）。
+
    在 23 个常见环境检测 App 的对照测试中：
      - Momo 4.4.1：新内核不再出现"找到 Magisk"，
        与 LK+ 持平（只剩"非原厂系统 + 调试模式"两项，属于系统层特征）；
@@ -125,9 +128,9 @@
 【需要准备的东西】
 
   1. 内核镜像：
-       boot_susfs_v11_final.img
+       boot_susfs_v12_thronefix.img
        大小 15,884,288 字节
-       sha256 a676a55edca4ae2d19186926fb5572b52a6403b2275ed346010a00ee4f9130ed
+       sha256 2d1741cef1e2e8da8609e12a9651a5d9a3c00a42115666adab016ccfb9ede45a
   2. 情况 B 还需要：
        管理器 APK：SukiSU_Ultra_v4.1.2.apk
        ksud 文件：ksud（4.3 MB，4.1.2）
@@ -154,7 +157,7 @@
        adb start-server
 
   2. 把镜像推到手机并校验大小：
-       adb push boot_susfs_v11_final.img /tmp/v11.img
+       adb push boot_susfs_v12_thronefix.img /tmp/v11.img
        adb shell "ls -l /tmp/v11.img"
      必须显示 15884288 字节，否则重新推。
 
@@ -221,7 +224,7 @@
    否则照片、应用、模块会全部丢失。
 2. 刷机前一定要先备份当前 boot 分区（本文第四节第一步）。
 3. 刷之前核对镜像 sha256：
-     sha256sum boot_susfs_v11_final.img
+     sha256sum boot_susfs_v12_thronefix.img
    应与文档开头的值一致；对不上就重新拷贝。
 4. 本镜像是为当前这台机器的 crDroid 14 + 现有 boot 分区（ramdisk/dtb）
    打包的。如果换 ROM、换 Android 版本，必须用新 ROM 的 boot 重新打包，
@@ -238,9 +241,9 @@
 六、本次用到的文件清单（都在项目目录里）
 ------------------------------------------------------------------------
 
-  build/artifacts/boot_susfs_v11_final.img
-      新内核镜像（v11 final），15,884,288 字节
-      sha256 a676a55edca4ae2d19186926fb5572b52a6403b2275ed346010a00ee4f9130ed
+  build/artifacts/boot_susfs_v12_thronefix.img
+      新内核镜像（v12-thronefix），15,884,288 字节
+      sha256 2d1741cef1e2e8da8609e12a9651a5d9a3c00a42115666adab016ccfb9ede45a
 
   build/artifacts/userspace-backup/SukiSU_Ultra_v4.1.2.apk
       管理器 APK，9,944,150 字节
@@ -254,7 +257,7 @@
       原始 LK+ 内核（完整 boot 分区备份，64MB，用于回滚）
       sha256 ae0665888fa51d53438f5449d6b066a16626fa700071d7e15be9837759b8c43f
 
-  build/从原版到v11-刷机准备清单.md
+  build/从原版到v12-刷机准备清单.md
       更详细的刷机准备清单（含场景判断、命令、验证项）
 
   build/状态-SUSFS移植.md

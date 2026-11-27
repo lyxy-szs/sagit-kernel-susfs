@@ -1,4 +1,7 @@
-# Agent 任务：把设备刷入 v11 final 内核（4.4.302-perf + SukiSU + SUSFS v2.3.0）
+# Agent 任务：把设备刷入 v12-thronefix 内核（4.4.302-perf + SukiSU + SUSFS v2.3.0）
+
+> v12 相对 v11 只多一个修复：`drivers/kernelsu/throne_tracker.c` 开机扫描管理器的
+> readdir/filp_open 自死锁（避免管理器显示"未检测到驱动"）。刷机流程与 v11 相同。
 
 > 本文档是给 AI Agent 执行的操作手册。按顺序执行，遇到 STOP 条件立即停止并回报。
 > 设备：小米 6（sagit），crDroid 14（Android 14），原内核 4.4.302-LK+。
@@ -9,9 +12,9 @@
 
 | 项 | 值 |
 |---|---|
-| 目标内核镜像 | `build/artifacts/boot_susfs_v11_final.img` |
+| 目标内核镜像 | `build/artifacts/boot_susfs_v12_thronefix.img` |
 | 镜像大小 | 15,884,288 字节 |
-| 镜像 sha256 | `a676a55edca4ae2d19186926fb5572b52a6403b2275ed346010a00ee4f9130ed` |
+| 镜像 sha256 | `2d1741cef1e2e8da8609e12a9651a5d9a3c00a42115666adab016ccfb9ede45a` |
 | 回滚镜像 | `build/artifacts/boot_current_LK_20261126.img`（原始 LK+ 完整 boot 分区，64MB） |
 | 回滚 sha256 | `ae0665888fa51d53438f5449d6b066a16626fa700071d7e15be9837759b8c43f` |
 | 管理器 APK（仅场景 B） | `build/artifacts/userspace-backup/SukiSU_Ultra_v4.1.2.apk` |
@@ -95,9 +98,9 @@ STOP 条件：备份文件不存在、大小不等于 67,108,864 字节、或拉
 ## 5. 校验待刷文件
 
 ```bash
-sha256sum build/artifacts/boot_susfs_v11_final.img
-# 必须等于 a676a55edca4ae2d19186926fb5572b52a6403b2275ed346010a00ee4f9130ed
-ls -l build/artifacts/boot_susfs_v11_final.img
+sha256sum build/artifacts/boot_susfs_v12_thronefix.img
+# 必须等于 2d1741cef1e2e8da8609e12a9651a5d9a3c00a42115666adab016ccfb9ede45a
+ls -l build/artifacts/boot_susfs_v12_thronefix.img
 # 必须等于 15884288 字节
 ```
 
@@ -122,13 +125,13 @@ done
 # 若 120 秒仍未就绪：adb kill-server; adb start-server; 再等 60 秒；仍失败 STOP
 
 # 6.3 推镜像（TWRP 的 adb 可能传一半掉线，必须校验）
-adb push build/artifacts/boot_susfs_v11_final.img /tmp/v11.img
-adb shell 'ls -l /tmp/v11.img'
-adb shell 'sha256sum /tmp/v11.img'
+adb push build/artifacts/boot_susfs_v12_thronefix.img /tmp/v12.img
+adb shell 'ls -l /tmp/v12.img'
+adb shell 'sha256sum /tmp/v12.img'
 # 要求：大小 15884288，sha 与本地一致；不一致则重推（最多重试 3 次）
 
 # 6.4 写入 boot 分区
-adb shell 'dd if=/tmp/v11.img of=/dev/block/by-name/boot bs=1048576 conv=fsync'
+adb shell 'dd if=/tmp/v12.img of=/dev/block/by-name/boot bs=1048576 conv=fsync'
 adb shell 'sync'
 # 期望输出包含 "15884288 bytes ... copied"
 
@@ -190,10 +193,15 @@ adb shell 'am start -n com.sukisu.ultra/.ui.MainActivity'
 adb shell 'uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; cat /sdcard/ui.xml | grep -o "text=\"[^\"]*\"" | head -20'
 # 期望看到：工作中、版本 40199、SuSFS 版本 v2.3.0 (Inline Hook)
 
-# 8.7 无调试残留日志
+# 8.7 管理器自动识别（v12 重点）
+adb shell 'su -c "dmesg | grep -E \"Searching for manager|Crowning|Search manager finished\""'
+# 期望依次出现 Searching for manager(s)... -> Crowning traditional manager: com.sukisu.ultra -> Search manager finished.
+# 若只停在 Searching for manager(s)... 且 ksud 进程处于 D 状态，说明死锁修复未生效。
+
+# 8.8 无调试残留日志
 adb shell 'su -c "dmesg | grep -cE \"susfs-4.4|KSUEXEC|KSUSU\""'   # 必须 = 0
 
-# 8.8 Momo（可选，若已安装）
+# 8.9 Momo（可选，若已安装）
 # 打开 io.github.vvb2060.mahoshojo：只应出现
 #   "设备正在运行非原厂系统"、"已开启调试模式"
 # 不应出现 "找到 Magisk"
@@ -208,7 +216,7 @@ adb shell 'su -c "dmesg | grep -cE \"susfs-4.4|KSUEXEC|KSUSU\""'   # 必须 = 0
 | 现象 | 处理 |
 |---|---|
 | TWRP 里 `adb devices` 为空/掉线 | `adb kill-server; adb start-server`，等 10 秒重试；最多 3 次 |
-| `adb push` 后大小/sha 不符 | 删除 `/tmp/v11.img` 重推；最多 3 次；仍失败 STOP |
+| `adb push` 后大小/sha 不符 | 删除 `/tmp/v12.img` 重推；最多 3 次；仍失败 STOP |
 | `dd` 报 "no devices/emulators found" | adb 掉线，重连后重新执行 6.4（dd 可重复执行，不会损坏） |
 | 刷完卡在开机动画 >5 分钟 | 长按电源键重启一次；仍不行 → 回滚（第 10 节） |
 | 刷完进 recovery/fastboot | 回滚（第 10 节）；fastboot 可用时 `fastboot oem reboot-recovery` 进 TWRP 再回滚 |

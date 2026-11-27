@@ -13,6 +13,7 @@
 | [状态-SUSFS移植.md](状态-SUSFS移植.md) | SUSFS v2.3.0 移植与问题修复的技术记录 |
 | [检测对照-内核对比.md](检测对照-内核对比.md) | 23 个环境检测 App 在新旧内核下的对照结果 |
 | [修复记录-管理器识别死锁-v12.md](修复记录-管理器识别死锁-v12.md) | **v12：throne_tracker 自死锁根因与修复** |
+| [分析-卡死根因-thermal热插拔死锁.md](分析-卡死根因-thermal热插拔死锁.md) | **游戏卡死根因：thermal 热插拔 × perf × get_online_cpus 三方死锁（v13 修复方向）** |
 | [SOURCE-BUILD.md](SOURCE-BUILD.md) | **内核源码来源、修改补丁、工具链、编译与打包方法** |
 | [patches/](patches/) | 相对 lineage-21 的完整修改补丁（102 个文件） |
 | [config/](config/) | v11 final 内核配置快照 |

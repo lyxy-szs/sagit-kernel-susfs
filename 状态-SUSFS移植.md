@@ -149,3 +149,25 @@ sagit 是 4.4 non-GKI，KSU 必须内置进内核（我们做的就是这个）�
 - 配置快照：build/artifacts/config-susfs-v11-final.txt
 - 回滚：boot_current_LK_20261126.img（LK+）、boot_newkernel_ksu_v6.img（无 SUSFS）
 - 截图：build/artifacts/screenshots/momo-v11-final.png、manager-v11-final.png
+
+
+---
+
+## 2026-11-27 清理说明
+过期内核镜像与无效构建树（kernel-ksunext / kernel-bakasu / out-r416 / out-bakasu / out-ksunext）已清理，
+当前只保留 v11 final、v10、无 SUSFS 的 v6 与原始 LK+ 备份四个镜像。详见 `交接文档-2026-11-27.md`。
+
+
+---
+
+## v12（2026-11-27 22:40 / 11-28 00:5x 发布）— 修复管理器识别自死锁
+- 现象（另一台 Mi6）：管理器"不支持/未检测到驱动"，`dmesg` 停在 `Searching for manager(s)...`，
+  ksud boot-completed 卡 D；根因：`throne_tracker.c` 在 `iterate_dir` readdir 回调里
+  `filp_open(base.apk)`，与目录 i_mutex 自锁（冷 dcache 时必现）。
+- 修复：`my_actor` 只收集 `struct apk_candidate`，`iterate_dir` 返回后再验签/加冕。
+- 验证：dmesg `Searching for manager(s)... → Found base.apk(批量) → Crowning traditional manager
+  com.sukisu.ultra → Search manager finished.`，无 D 状态 ksud，root/SUSFS/mount-hide 正常。
+- 镜像：`build/artifacts/boot_susfs_v12_thronefix.img`（sha256 2d1741ce…）。
+- 发布：GitHub release `v12-thronefix`（含 boot 镜像、完整源码 tar、补丁、config、SHA256SUMS）。
+- 未决：23:18《王者荣耀》卡死是另一个问题（msm_thermal 热插拔 + perf_retry_remove +
+  get_online_cpus 三方死锁，master 侧分析中；v13b 已关闭 probe_cc core_control/hotplug 验证）。

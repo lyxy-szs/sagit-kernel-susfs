@@ -11,12 +11,12 @@
 | 设备 | Xiaomi MI 6（sagit / msm8998） |
 
 完整修改后的源码树（约 819MB，解压后）作为 Release 附件提供：
-`kernel-source-v11-final.tar.gz`
-sha256 `ee41ada0af7bd8a02470398fd1fd21461e96e626eb219e863a03352c143cfe8e`
+`kernel-source-v12-thronefix.tar.gz`
+sha256 `93796888a6ce808278c6a446f2c3d2f84ce988c328cdab8718feab3868402e15`
 
 如果只需要改动部分，用补丁即可：
 `patches/kernel-changes-vs-lineage21.patch`（相对上面 lineage-21 提交，共 102 个文件）
-sha256 `886849a2b8f12b27cf91417b056692fa9b5b2b439633c62ebcadefeccff8af2a`
+sha256 `33c757783359049739a69325c8178c5c0879922b45c616d6520aff5b963824bf`
 
 ```bash
 git clone https://github.com/LineageOS/android_kernel_xiaomi_msm8998 -b lineage-21
@@ -34,7 +34,7 @@ patch -p1 < patches/kernel-changes-vs-lineage21.patch
   （详见 `状态-SUSFS移植.md`）。
 - **内核侧钩子**：`fs/exec.c`、`fs/open.c`、`fs/stat.c`、`fs/read_write.c`、`kernel/reboot.c`、
   `kernel/sys.c`、`drivers/input/input.c`、`security/selinux/avc.c`、`fs/*`（SUSFS 相关补丁）。
-- **配置**：`config/config-susfs-v11-final.txt`（SUSFS 全套开关开启、KSU=y、KSU_DEBUG 关闭）。
+- **配置**：`config/config-susfs-v12-thronefix.txt`（SUSFS 全套开关开启、KSU=y、KSU_DEBUG 关闭）。
 
 ## 3. 工具链
 
@@ -51,11 +51,11 @@ patch -p1 < patches/kernel-changes-vs-lineage21.patch
 
 ```bash
 # 1) 解压源码
-tar xzf kernel-source-v11-final.tar.gz     # 得到 ./kernel
+tar xzf kernel-source-v12-thronefix.tar.gz     # 得到 ./kernel
 
 # 2) 放置配置
 mkdir -p out
-cp config/config-susfs-v11-final.txt out/.config
+cp config/config-susfs-v12-thronefix.txt out/.config
 
 # 3) 编译（在源码根目录执行；假设 aarch64-linux-gnu- 在 PATH 中）
 cd kernel
@@ -85,14 +85,14 @@ BOOT_BACKUP=/path/to/original_boot.img \
 2. 把新内核 `Image.gz` 与原厂 dtb 拼接；
 3. 用 `scripts/repack_boot.py` 重打包并做完整性校验（ramdisk/dtb/cmdline 与原来一致）。
 
-## 6. 版本校验（v11 final）
+## 6. 版本校验（v12-thronefix）
 
 | 项 | 值 |
 |---|---|
 | 内核串 | `4.4.302-perf` |
 | KSU 驱动 | 40199 |
 | SUSFS | v2.3.0 (Inline Hook) |
-| boot 镜像 sha256 | `a676a55edca4ae2d19186926fb5572b52a6403b2275ed346010a00ee4f9130ed` |
+| boot 镜像 sha256 | `2d1741cef1e2e8da8609e12a9651a5d9a3c00a42115666adab016ccfb9ede45a` |
 | boot 镜像大小 | 15,884,288 字节 |
 
 验证项（刷入后）：
