@@ -110,6 +110,11 @@ kworker/*        --get_online_cpus--> cpu_hotplug.lock（等）
 待完成：长时间《王者荣耀》烤机验证（≥1~2 小时）不再出现 `get_online_cpus` 卡死、
 `system_server` watchdog；验证通过后把该修复与 v12-thronefix 合并成 v13 正式版。
 
+进展（2026-11-28 01:38，master 侧）：用户已直接确认 scope 扩容；`throne_tracker.c` 已按方案 A
+合入 `build/env/src/kernel`（旧文件备份 sha `eeded48f…`），构建 **v14 #6** 成功
+（`boot_v14_thronefix.img` 15,880,192B sha `3501a4fb…`；Image.gz 12,963,531B sha `fedbd38a…`）；
+A0-A2 通过，A3-A8（刷机/启动/管理器/冷启动/换 uid/回滚）待用户确认后执行。
+
 ## 4. 与 v12 的关系
 
 - **v12-thronefix**（本仓库 Release）：只修 `drivers/kernelsu/throne_tracker.c` 的开机管理器
