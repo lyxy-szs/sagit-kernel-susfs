@@ -13454,8 +13454,8 @@ diff -ruN '--exclude=aux.c' '--exclude=aux.h' /tmp/pristine/android_kernel_xiaom
 \ 文件末尾没有换行符
 diff -ruN '--exclude=aux.c' '--exclude=aux.h' /tmp/pristine/android_kernel_xiaomi_msm8998-lineage-21/drivers/kernelsu/throne_tracker.c /media/noi/8A5B59258FD0ACFE/XIAOMI6_KERNAL/build/src/kernel/drivers/kernelsu/throne_tracker.c
 --- a/drivers/kernelsu/throne_tracker.c	1970-01-01 08:00:00.000000000 +0800
-+++ b/drivers/kernelsu/throne_tracker.c	2026-11-25 22:26:11.203290900 +0800
-@@ -0,0 +1,586 @@
++++ b/drivers/kernelsu/throne_tracker.c	2026-11-27 22:40:24.599596300 +0800
+@@ -0,0 +1,634 @@
 +#include <linux/err.h>
 +#include <linux/fs.h>
 +#include <linux/list.h>
@@ -13675,11 +13675,18 @@ diff -ruN '--exclude=aux.c' '--exclude=aux.h' /tmp/pristine/android_kernel_xiaom
 +	struct list_head list;
 +};
 +
++/* 4.4 修复：readdir 回调里只记录 base.apk 候选路径，签名验证放到目录锁释放后做 */
++struct apk_candidate {
++	struct list_head list;
++	char path[DATA_PATH_LEN];
++};
++
 +static struct list_head apk_path_hash_list;
 +
 +struct my_dir_context {
 +	struct dir_context ctx;
 +	struct list_head *data_path_list;
++	struct list_head *apk_candidates;
 +	char *parent_dir;
 +	void *private_data;
 +	int depth;
@@ -13746,7 +13753,7 @@ diff -ruN '--exclude=aux.c' '--exclude=aux.h' /tmp/pristine/android_kernel_xiaom
 +	} else {
 +		if ((namelen == 8) &&
 +		    (strncmp(name, "base.apk", namelen) == 0)) {
-+			struct apk_path_hash *pos, *n;
++			struct apk_path_hash *pos;
 +#if LINUX_VERSION_CODE < KERNEL_VERSION(4, 8, 0)
 +			unsigned int hash =
 +				full_name_hash(dirpath, strlen(dirpath));
@@ -13761,34 +13768,30 @@ diff -ruN '--exclude=aux.c' '--exclude=aux.h' /tmp/pristine/android_kernel_xiaom
 +				}
 +			}
 +
-+			int signature_index = -1;
-+			bool is_multi_manager = is_dynamic_manager_apk(
-+				dirpath, &signature_index);
-+
-+			pr_info("Found new base.apk at path: %s, is_multi_manager: %d, signature_index: %d\n",
-+				dirpath, is_multi_manager, signature_index);
-+				
-+			// Check for dynamic sign or multi-manager signatures
-+			if (is_multi_manager && (signature_index == DYNAMIC_SIGN_INDEX || signature_index >= 2)) {
-+				crown_manager(dirpath, my_ctx->private_data, signature_index);
-+			} else if (is_manager_apk(dirpath)) {
-+				crown_manager(dirpath, my_ctx->private_data, 0);
-+				*my_ctx->stop = 1;
++			/*
++			 * 4.4 关键修复：此回调由 iterate_dir() 在持有父目录
++			 * inode->i_mutex 的情况下调用。这里绝不能 filp_open()
++			 * 该目录下的 base.apk：冷 dentry 缓存时 lookup_slow()
++			 * 会再次 inode_lock 同一目录 -> 自锁死（ksud 卡 D 状态）。
++			 * 只记录候选路径，等 iterate_dir 返回、锁释放后再验证。
++			 */
++			struct apk_candidate *cand =
++				kzalloc(sizeof(*cand), GFP_ATOMIC);
++			if (cand) {
++				strscpy(cand->path, dirpath, DATA_PATH_LEN);
++				list_add_tail(&cand->list,
++					      my_ctx->apk_candidates);
++			} else {
++				pr_err("Failed to alloc apk candidate: %s\n",
++				       dirpath);
 +			}
 +
-+			struct apk_path_hash *apk_data = kzalloc(sizeof(*apk_data), GFP_ATOMIC);
++			struct apk_path_hash *apk_data =
++				kzalloc(sizeof(*apk_data), GFP_ATOMIC);
 +			if (apk_data) {
 +				apk_data->hash  = hash;
 +				apk_data->exists = true;
 +				list_add_tail(&apk_data->list, &apk_path_hash_list);
-+			}
-+
-+			if (is_manager_apk(dirpath)) {
-+				// Manager found, clear APK cache list
-+				list_for_each_entry_safe(pos, n, &apk_path_hash_list, list) {
-+					list_del(&pos->list);
-+					kfree(pos);
-+				}
 +			}
 +		}
 +	}
@@ -13801,7 +13804,9 @@ diff -ruN '--exclude=aux.c' '--exclude=aux.h' /tmp/pristine/android_kernel_xiaom
 +{
 +	int i, stop = 0;
 +	struct list_head data_path_list;
++	struct list_head apk_candidates;
 +	INIT_LIST_HEAD(&data_path_list);
++	INIT_LIST_HEAD(&apk_candidates);
 +	INIT_LIST_HEAD(&apk_path_hash_list);
 +	unsigned long data_app_magic = 0;
 +
@@ -13824,6 +13829,8 @@ diff -ruN '--exclude=aux.c' '--exclude=aux.h' /tmp/pristine/android_kernel_xiaom
 +			struct my_dir_context ctx = { .ctx.actor = my_actor,
 +						      .data_path_list =
 +							      &data_path_list,
++						      .apk_candidates =
++							      &apk_candidates,
 +						      .parent_dir =
 +							      pos->dirpath,
 +						      .private_data = uid_data,
@@ -13872,6 +13879,47 @@ diff -ruN '--exclude=aux.c' '--exclude=aux.h' /tmp/pristine/android_kernel_xiaom
 +			list_del(&pos->list);
 +			if (pos != &data)
 +				kfree(pos);
++		}
++	}
++
++	/*
++	 * 4.4 修复：此时所有 iterate_dir 已返回、目录 i_mutex 已释放，
++	 * 可以安全地 filp_open() + 验证 base.apk 签名并加冕管理器。
++	 * （旧代码在 readdir 回调里做这件事，冷 dentry 缓存时自锁死。）
++	 */
++	{
++		struct apk_candidate *cand, *tmp;
++		list_for_each_entry_safe (cand, tmp, &apk_candidates, list) {
++			int signature_index = -1;
++			bool is_multi_manager;
++
++			list_del(&cand->list);
++
++			is_multi_manager = is_dynamic_manager_apk(
++				cand->path, &signature_index);
++			pr_info("Found base.apk at path: %s, is_multi_manager: %d, signature_index: %d\n",
++				cand->path, is_multi_manager, signature_index);
++
++			/* 动态签名 / 多管理器签名 */
++			if (is_multi_manager &&
++			    (signature_index == DYNAMIC_SIGN_INDEX ||
++			     signature_index >= 2)) {
++				crown_manager(cand->path, uid_data,
++					      signature_index);
++			} else if (is_manager_apk(cand->path)) {
++				/* 传统管理器 */
++				crown_manager(cand->path, uid_data, 0);
++				stop = 1;
++			}
++
++			kfree(cand);
++			if (stop)
++				break;
++		}
++		/* 释放剩余候选 */
++		list_for_each_entry_safe (cand, tmp, &apk_candidates, list) {
++			list_del(&cand->list);
++			kfree(cand);
 +		}
 +	}
 +

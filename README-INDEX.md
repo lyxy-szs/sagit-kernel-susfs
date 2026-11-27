@@ -1,7 +1,7 @@
 # 仓库说明
 
-> **Release 下载**：https://github.com/lyxy-szs/sagit-kernel-susfs/releases/tag/v11-final
-> （内核镜像、完整源码 tar.gz、修改补丁、配置、管理器 APK、ksud、SHA256SUMS）
+> **Release 下载**：https://github.com/lyxy-szs/sagit-kernel-susfs/releases/tag/v12-thronefix
+> （v12 修复管理器识别死锁；v11 见 https://github.com/lyxy-szs/sagit-kernel-susfs/releases/tag/v11-final）
 
 本仓库记录小米 6（sagit / crDroid 14）内核替换的完整资料：
 
@@ -12,6 +12,7 @@
 | [从原版到v11-刷机准备清单.md](从原版到v11-刷机准备清单.md) | 刷机准备清单与命令 |
 | [状态-SUSFS移植.md](状态-SUSFS移植.md) | SUSFS v2.3.0 移植与问题修复的技术记录 |
 | [检测对照-内核对比.md](检测对照-内核对比.md) | 23 个环境检测 App 在新旧内核下的对照结果 |
+| [修复记录-管理器识别死锁-v12.md](修复记录-管理器识别死锁-v12.md) | **v12：throne_tracker 自死锁根因与修复** |
 | [SOURCE-BUILD.md](SOURCE-BUILD.md) | **内核源码来源、修改补丁、工具链、编译与打包方法** |
 | [patches/](patches/) | 相对 lineage-21 的完整修改补丁（102 个文件） |
 | [config/](config/) | v11 final 内核配置快照 |
