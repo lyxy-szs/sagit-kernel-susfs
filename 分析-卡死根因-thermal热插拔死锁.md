@@ -27,20 +27,49 @@ ANR trace（`/data/anr/anr_2026-11-27-22-39-50-349`）里：
 即：触摸输入线程在给 power HAL 发 `setBoost` 时阻塞在 binder 调用上，
 持着 PowerManagerService 锁不放，watchdog 15s 拿不到锁 → ANR / 杀 system_server。
 
-## 2. 真正的内核死锁链（freeze_watch.log 现场栈）
+## 2. 真正的内核死锁链（两次现场数据合并）
 
-设备上守护脚本每 2s 采样一次 `/proc/<pid>/stack`，卡死时刻捕获到：
+设备守护脚本每 2s 采样 `/proc/<pid>/stack`；共捕获两次现场，分别对应两种热插拔方向，
+但都指向同一组锁（`cpu_hotplug.lock` 与 perf CPU 事件的 `ctx->mutex`）：
+
+### 2.1 2026-11-27 23:18（`/data/local/tmp/freeze_watch.log`，23:06:30–23:22:31）— thermal 下线 CPU
 
 ```
-msm_thermal:hot (pid 554)      -> cpu_up+0xe0                 [等 mutex]
-scene-daemon (pid 13407)       -> perf_retry_remove
-                                -> cpu_up
-                                -> perf_cpu_notify
-                                -> perf_event_exit_cpu        [等 ctx mutex]
-kworker/5:1H                   -> do_input_boost              [等 get_online_cpus]
-kworker/1:2                    -> vmstat_shepherd
-                                -> get_online_cpus            [等 cpu_hotplug.lock]
+msm_thermal:hot (pid 556)  D
+  __switch_to -> cpu_down+0x1c/0x5c -> cpu_subsys_offline -> device_offline
+  -> update_offline_cores -> do_hotplug -> kthread
+
+kworker/4:1H (pid 693) Workqueue: cpuboost_wq do_input_boost  D
+  get_online_cpus+0x30/0x5c -> do_input_boost+0xa8/0x160
+
+kworker/1:3 (pid 519) Workqueue: events vmstat_shepherd  D
+  get_online_cpus+0x30/0x5c -> vmstat_shepherd+0x20/0x188
 ```
+
+### 2.2 2026-11-27 23:52（同一内核 #26，sysrq-w 抓取）— thermal 又上线 CPU 时与 perf 撞死
+
+```
+msm_thermal:hot (pid 554)  D
+  cpu_up+0xe0/0x164 -> cpu_subsys_online -> device_online
+  -> update_offline_cores -> do_hotplug -> kthread
+
+scene-daemon (pid 13407)  D
+  mutex_lock+0x44/0x48 -> perf_event_exit_cpu+0x9c/0x148
+  -> perf_cpu_notify+0xb0/0x1ec -> __raw_notifier_call_chain
+  -> _cpu_up+0x1a8/0x26c -> cpu_up+0x118/0x164
+  <- perf_remove_from_context+0x1b8/0x258 -> put_event -> perf_release
+  -> __fput -> task_work_run -> do_notify_resume
+
+kworker/5:1H (pid 564) Workqueue: cpuboost_wq do_input_boost  D
+  get_online_cpus -> do_input_boost
+
+kworker/1:2 (pid 12770) Workqueue: events vmstat_shepherd  D
+  get_online_cpus -> vmstat_shepherd
+```
+
+> 时间线纠正：**23:18 是 `cpu_down`**（thermal 下线 CPU 时的等待）；**23:52 才是
+> `cpu_up+0xe0` + `scene-daemon perf_retry_remove`**（sysrq-w 抓到）。两段都指向同一组锁，
+> 不要混为一谈。
 
 锁依赖环（简化）：
 
@@ -91,8 +120,8 @@ kworker/*        --get_online_cpus--> cpu_hotplug.lock（等）
 
 ## 5. 证据与协作
 
-- 现场采样日志：故障机 `/data/local/tmp/freeze_watch.log`（每 2s：load/mem/D-state/关键进程内核栈，
-  含 power HAL、thermal-engine、surfaceflinger、sgame、system_server）。
+- 现场采样日志：故障机 `/data/local/tmp/freeze_watch.log`（每 2s：load/mem/D-state/关键进程内核栈；
+  覆盖 23:06:30–23:22:31，约 1,002,220 B；另 23:52 用 sysrq-w 抓了第二次现场）。
 - ANR trace：`/data/anr/anr_2026-11-27-22-39-50-349`、`anr_2026-11-27-22-40-46-759`。
 - watchdog / pre_watchdog：`/data/system/dropbox/system_server_watchdog@1795790457078.txt.gz`、
   `system_server_pre_watchdog@1795790401430.txt.gz`。
