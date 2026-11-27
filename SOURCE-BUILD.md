@@ -11,7 +11,7 @@
 | 设备 | Xiaomi MI 6（sagit / msm8998） |
 
 完整修改后的源码树（约 819MB，解压后）作为 Release 附件提供：
-`kernel-source-v12-thronefix.tar.gz`
+`kernel-source-v12-final.tar.gz`
 sha256 `93796888a6ce808278c6a446f2c3d2f84ce988c328cdab8718feab3868402e15`
 
 如果只需要改动部分，用补丁即可：
@@ -28,13 +28,13 @@ patch -p1 < patches/kernel-changes-vs-lineage21.patch
 ## 2. 集成的组件
 
 - **SukiSU Ultra（KernelSU 分支）**：驱动源码在 `drivers/kernelsu/`，KSU_VERSION 40199（对应 v4.1.0），
-  与 SukiSU Ultra 管理器 v4.1.2 配合使用；采用内置驱动（built-in）+ 手工钩子方式。
+  与 SukiSU Ultra 管理器 v4.1.2 配合使用；采用内置驱动（built-in），SUSFS 模式（`CONFIG_KSU_SUSFS=y` + `CONFIG_KSU_NONE_HOOK=y`，无手动/系统调用钩子）。
 - **SUSFS v2.3.0**：`fs/susfs.c`、`include/linux/susfs.h`、`include/linux/susfs_def.h`，
-  来自 cyf112233/sagit-super-kernel 的 4.4 移植版；并修复了 4.4 移植中的多个问题
-  （详见 `状态-SUSFS移植.md`）。
+  来自 cyf112233/sagit-super-kernel 的 4.4 移植版；并修复了 4.4 移植中的多个问题（详见 `状态-SUSFS移植.md`）；
+v12 另修复了 throne_tracker 开机扫描管理器的 readdir/filp_open 自死锁（详见 `修复记录-管理器识别死锁-v12.md`）。
 - **内核侧钩子**：`fs/exec.c`、`fs/open.c`、`fs/stat.c`、`fs/read_write.c`、`kernel/reboot.c`、
   `kernel/sys.c`、`drivers/input/input.c`、`security/selinux/avc.c`、`fs/*`（SUSFS 相关补丁）。
-- **配置**：`config/config-susfs-v12-thronefix.txt`（SUSFS 全套开关开启、KSU=y、KSU_DEBUG 关闭）。
+- **配置**：`config/config-susfs-v12-final.txt`（SUSFS 全套开关开启、KSU=y、KSU_DEBUG 关闭）。
 
 ## 3. 工具链
 
@@ -51,11 +51,11 @@ patch -p1 < patches/kernel-changes-vs-lineage21.patch
 
 ```bash
 # 1) 解压源码
-tar xzf kernel-source-v12-thronefix.tar.gz     # 得到 ./kernel
+tar xzf kernel-source-v12-final.tar.gz     # 得到 ./kernel
 
 # 2) 放置配置
 mkdir -p out
-cp config/config-susfs-v12-thronefix.txt out/.config
+cp config/config-susfs-v12-final.txt out/.config
 
 # 3) 编译（在源码根目录执行；假设 aarch64-linux-gnu- 在 PATH 中）
 cd kernel

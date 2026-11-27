@@ -155,7 +155,7 @@ sagit 是 4.4 non-GKI，KSU 必须内置进内核（我们做的就是这个）�
 
 ## 2026-11-27 清理说明
 过期内核镜像与无效构建树（kernel-ksunext / kernel-bakasu / out-r416 / out-bakasu / out-ksunext）已清理，
-当前只保留 v11 final、v10、无 SUSFS 的 v6 与原始 LK+ 备份四个镜像。详见 `交接文档-2026-11-27.md`。
+当前只保留 v12-thronefix（最新）、v11 final、v10、无 SUSFS 的 v6 与原始 LK+ 备份等镜像。v12 发布见 GitHub release。
 
 
 ---

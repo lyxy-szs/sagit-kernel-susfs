@@ -157,12 +157,12 @@
        adb start-server
 
   2. 把镜像推到手机并校验大小：
-       adb push boot_susfs_v12_thronefix.img /tmp/v11.img
-       adb shell "ls -l /tmp/v11.img"
+       adb push boot_susfs_v12_thronefix.img /tmp/v12.img
+       adb shell "ls -l /tmp/v12.img"
      必须显示 15884288 字节，否则重新推。
 
   3. 写入 boot 分区：
-       adb shell "dd if=/tmp/v11.img of=/dev/block/by-name/boot bs=1048576 conv=fsync"
+       adb shell "dd if=/tmp/v12.img of=/dev/block/by-name/boot bs=1048576 conv=fsync"
        adb shell "sync"
 
   4. 重启（用设备端重启，比电脑端 adb reboot 稳）：

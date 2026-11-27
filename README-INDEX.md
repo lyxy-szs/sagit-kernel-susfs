@@ -9,16 +9,16 @@
 |---|---|
 | [README.md](README.md) / [换内核说明.txt](换内核说明.txt) | 面向人的说明：为什么换内核、原内核弊端、新内核优点、如何从最初状态刷入 |
 | [AGENT-刷入内核指令.md](AGENT-刷入内核指令.md) | 面向 AI Agent 的刷机操作手册（检查/备份/刷写/验收/回滚/异常处理） |
-| [从原版到v11-刷机准备清单.md](从原版到v11-刷机准备清单.md) | 刷机准备清单与命令 |
+| [从原版到v12-刷机准备清单.md](从原版到v12-刷机准备清单.md) | 刷机准备清单与命令 |
 | [状态-SUSFS移植.md](状态-SUSFS移植.md) | SUSFS v2.3.0 移植与问题修复的技术记录 |
 | [检测对照-内核对比.md](检测对照-内核对比.md) | 23 个环境检测 App 在新旧内核下的对照结果 |
 | [修复记录-管理器识别死锁-v12.md](修复记录-管理器识别死锁-v12.md) | **v12：throne_tracker 自死锁根因与修复** |
 | [分析-卡死根因-thermal热插拔死锁.md](分析-卡死根因-thermal热插拔死锁.md) | **游戏卡死根因：thermal 热插拔 × perf × get_online_cpus 三方死锁（v13 修复方向）** |
 | [SOURCE-BUILD.md](SOURCE-BUILD.md) | **内核源码来源、修改补丁、工具链、编译与打包方法** |
-| [patches/](patches/) | 相对 lineage-21 的完整修改补丁（102 个文件） |
-| [config/](config/) | v11 final 内核配置快照 |
+| [patches/](patches/) | 相对 lineage-21 的完整修改补丁（102 个文件，含 v12 throne 修复） |
+| [config/](config/) | v12/v11 内核配置快照（config-susfs-v12-final.txt / config-susfs-v11-final.txt） |
 | [scripts/](scripts/) | boot 镜像打包脚本（pack.sh / repack_boot.py） |
-| [screenshots/](screenshots/) | 管理器与 Momo 检测截图 |
+| [screenshots/](screenshots/) | 管理器与 Momo 检测截图（v11 时期，v12 界面一致） |
 
 ## 内核版本
 - 新内核：`4.4.302-perf`（LineageOS msm8998 lineage-21 + SukiSU Ultra 40199 + SUSFS v2.3.0）
