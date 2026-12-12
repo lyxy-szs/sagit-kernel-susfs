@@ -1,3 +1,5 @@
+> **2026-12-12 当前版本：v19 / 4.4.302-perf #19。** [Release 下载](https://github.com/lyxy-szs/sagit-kernel-susfs/releases/tag/v19) · [v19 说明](v19/README.md) · [发布记录](v19/RELEASE_NOTES.md) · [ksud 来源](v19/KSUD.md)。用户已自行测试游戏，反馈没有问题；以下涉及 v12/v11 的内容属于历史记录。
+
 # Agent 任务：把设备刷入 v12-thronefix 内核（4.4.302-perf + SukiSU + SUSFS v2.3.0）
 
 > v12 相对 v11 只多一个修复：`drivers/kernelsu/throne_tracker.c` 开机扫描管理器的

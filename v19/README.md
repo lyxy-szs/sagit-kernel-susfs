@@ -50,7 +50,7 @@ tar xzf kernel-source-v19-final.tar.gz   # 得到 ./kernel
 
 ## 边界（不要当成已证明的事）
 
-- 未完成同一游戏场景的长时间复现、帧率/触摸延迟对比或充电器对照；**不能据此认为原来的游戏死机/日常卡顿已根治**。
+- 2026-12-12 用户反馈：已自行测试游戏，没有问题。此项为用户实测结果；本次未提供游戏时长、帧率或延迟采样。 帧率/触摸延迟和充电器对照尚未完成。
 - 环境检测不是“完整隐藏通过”：检测中出现过用户态异常（crackme、NativeCheck 检测子进程 SIGSEGV；Momo 服务无响应；Duck 联网超时/提示页），详见 `环境检测报告.md`。
 - 开机/root/SUSFS 通过不等于所有应用稳定；检测结果受现有模块、Scene、调试状态影响。
 - 刷 boot 有风险；请先备份完整 boot 分区，并确认机型为 sagit、Android 14、当前 boot 与备份哈希一致。
@@ -58,3 +58,9 @@ tar xzf kernel-source-v19-final.tar.gz   # 得到 ./kernel
 ## 许可
 
 内核源码遵循其原始许可证（GPL-2.0）；SukiSU/SUSFS 等组件遵循各自上游许可证。
+
+## v19 Release 更新（2026-12-12）
+
+[下载 v19 Release](https://github.com/lyxy-szs/sagit-kernel-susfs/releases/tag/v19)。发布沿用原 v19 镜像，未重新编译。已补充用户游戏测试结果、卡槽 1 VoLTE 接通结果与两次重启的排查边界，详见 [RELEASE_NOTES.md](RELEASE_NOTES.md)。
+
+[ksud 来源与原始下载链接](KSUD.md)：Release 附带此前验证的 ARM64 旧版；它与上游当前 Nova 版本应区分。`sagit-v19-release.zip` 是文件归档，不是可直接刷入的 recovery 安装 ZIP。

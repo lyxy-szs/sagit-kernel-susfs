@@ -1,3 +1,5 @@
+> 本文为 2026-11-30 原始交付说明。2026-12-12 用户已反馈游戏测试没有问题；最新状态与下载见 [README.md](README.md) 和 [RELEASE_NOTES.md](RELEASE_NOTES.md)。
+
 # sagit v19：真机刷入与环境检测
 
 2026-11-30。设备 `2ecbef56`，Android 14，小米 6。镜像在 recovery 写入 boot，读回有效内容与候选逐字节一致，实际启动内核为 `4.4.302-perf #19`。系统已启动完成并由用户解锁。`su -c id` 返回 uid=0；SukiSU Ultra 管理器显示工作中、内核 40199、管理器 v4.1.2 (40545)、SUSFS v2.3.0 (Inline Hook)、9 个模块、SELinux 强制执行。

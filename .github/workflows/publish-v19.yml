@@ -1,0 +1,51 @@
+name: Publish v19 release
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-v19.yml'
+      - 'v19/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: publish-v19
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.repository == 'lyxy-szs/sagit-kernel-susfs'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out publication files
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Prepare and verify attachments
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir dist
+          for file in boot-sagit-v19.img Image.gz config-v19 config-live-to-v19.diff ashmem-budget.patch repack.py sagit-v19-release.zip BUILD.md KSUD.md ksud; do
+            cp "v19/$file" "dist/$file"
+          done
+          cat v19/kernel-source-v19-final.tar.gz.part00 v19/kernel-source-v19-final.tar.gz.part01 > dist/kernel-source-v19-final.tar.gz
+          cp v19/RELEASE_SHA256SUMS dist/SHA256SUMS
+          cd dist
+          sha256sum --check SHA256SUMS
+          gzip --test kernel-source-v19-final.tar.gz
+          unzip -tq sagit-v19-release.zip
+      - name: Publish verified v19 assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! gh release view v19 >/dev/null 2>&1; then
+            gh release create v19 --verify-tag --draft --title 'v19：小米6 4.4.302-perf #19 + 配套 ksud' --notes-file v19/RELEASE_NOTES.md
+          fi
+          gh release upload v19 dist/* --clobber
+          gh release edit v19 --draft=false --latest --title 'v19：小米6 4.4.302-perf #19 + 配套 ksud' --notes-file v19/RELEASE_NOTES.md
+          gh release view v19 --json url,isDraft,assets
