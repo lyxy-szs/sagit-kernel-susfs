@@ -1,4 +1,4 @@
-name: Publish v19 release
+name: Publish v19 and PBF test releases
 on:
   push:
     branches: [main]
@@ -49,3 +49,45 @@ jobs:
           gh release upload v19 dist/* --clobber
           gh release edit v19 --draft=false --latest --title 'v19：小米6 4.4.302-perf #19 + 配套 ksud' --notes-file v19/RELEASE_NOTES.md
           gh release view v19 --json url,isDraft,assets
+  pbf-test:
+    if: github.repository == 'lyxy-szs/sagit-kernel-susfs'
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out PBF source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Test and package PBF scripts and matching source
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir dist-pbf
+          for script in v19/pbf/module/*.sh; do
+            bash -n "$script"
+            sh -n "$script"
+          done
+          python3 v19/pbf/tests/test_profiles.py 2>&1 | tee dist-pbf/PBF-VALIDATION.txt
+          python3 v19/pbf/package.py --output-dir dist-pbf
+          cd dist-pbf
+          sha256sum PBF-VALIDATION.txt >> SHA256SUMS
+          sha256sum --check SHA256SUMS
+          gzip --test sagit-v19-pbf-source-0.1-candidate.tar.gz
+          for archive in *.zip; do unzip -tq "$archive"; done
+      - name: Publish explicitly marked PBF prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=v19-pbf-test-0.1
+          title='v19 P/B/F 0.1：仅测试阶段（非稳定版）'
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --target "$GITHUB_SHA" --draft --prerelease --title "$title" --notes-file v19/pbf/RELEASE_NOTES.md
+          fi
+          gh release upload "$tag" dist-pbf/* --clobber
+          gh release edit "$tag" --draft=false --prerelease --latest=false --title "$title" --notes-file v19/pbf/RELEASE_NOTES.md
+          gh release view "$tag" --json url,isDraft,isPrerelease,assets

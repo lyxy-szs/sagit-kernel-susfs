@@ -1,3 +1,5 @@
+> **2026-12-13：P/B/F 三档仅为测试阶段，非稳定正式版本。** [P/B/F 测试发布](https://github.com/lyxy-szs/sagit-kernel-susfs/releases/tag/v19-pbf-test-0.1) · [测试方法、日志获取和源码说明](https://github.com/lyxy-szs/sagit-kernel-susfs/blob/main/v19/pbf/README.md) · [问题反馈 Issues](https://github.com/lyxy-szs/sagit-kernel-susfs/issues/new/choose)。三个包为原 v19 的可切换调校模块，任选一个安装。原 v19 的验证结果不代表 P/B/F 已验证。
+
 # sagit v19 — 4.4.302-perf #19
 
 面向小米 6（sagit）及本项目已验证的 Android 14 环境。本次发布使用 2026-11-30 已实机验证的原始 v19 二进制，2026-12-12 更新文档。

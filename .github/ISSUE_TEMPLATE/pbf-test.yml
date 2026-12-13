@@ -1,0 +1,49 @@
+name: P/B/F 测试反馈
+description: P、B、F 均仅测试阶段；请附复现步骤和测试日志
+title: "[PBF 测试] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        P/B/F 三个版本均仅为测试阶段，非稳定版。
+        日志方法见 [测试说明](https://github.com/lyxy-szs/sagit-kernel-susfs/blob/main/v19/pbf/README.md#获取日志与反馈-issues)。
+        运行 `su -c 'sh /data/adb/modules/sagit_v19_pbf/bugreport.sh'`，将 Download 下生成的日志包检查隐私后附在下方。
+  - type: dropdown
+    id: mode
+    attributes:
+      label: 出现问题的档位
+      options:
+        - p / powersave
+        - b / balance
+        - f / fast
+        - 多档均有问题（在下文说明）
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: 版本与测试条件
+      description: 测试包文件名、机型、ROM/Android/内核版本、是否充电、画质/刷新率、其他调度模块
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 复现步骤与故障时间
+      description: 写明如何操作、多久出现、是否每次复现
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 预期表现、实际表现及回滚结果
+      description: 包括原 v19 是否有同样问题、禁用调校模块后是否恢复
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 测试日志
+      description: 拖放日志包；若无法采集，请说明原因、是否重启/回滚及时间
+    validations:
+      required: true

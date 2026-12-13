@@ -1,0 +1,6 @@
+id=sagit_v19_pbf
+name=Sagit v19 P/B/F
+version=0.1-candidate
+versionCode=1
+author=sagit-kernel
+description=仅测试阶段，非稳定版。小米6 v19：p 极致省电 / b 均衡 / f 性能。默认 b，保留温控。问题请提 GitHub Issues。

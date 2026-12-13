@@ -1,3 +1,5 @@
+> **2026-12-13：P/B/F 三档仅为测试阶段，非稳定正式版本。** [P/B/F 测试发布](https://github.com/lyxy-szs/sagit-kernel-susfs/releases/tag/v19-pbf-test-0.1) · [测试方法、日志获取和源码说明](https://github.com/lyxy-szs/sagit-kernel-susfs/blob/main/v19/pbf/README.md) · [问题反馈 Issues](https://github.com/lyxy-szs/sagit-kernel-susfs/issues/new/choose)。三个包为原 v19 的可切换调校模块，任选一个安装。原 v19 的验证结果不代表 P/B/F 已验证。
+
 # v19：小米 6（sagit）4.4.302-perf #19
 
 2026-11-30 构建并真机刷入验证。本目录是 v19 的完整源码包与已编译 boot 镜像。
